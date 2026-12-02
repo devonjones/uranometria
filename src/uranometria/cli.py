@@ -112,6 +112,12 @@ def chart(config, output, offline, mirror, svg_out):
     "--radius", default=30.0, show_default=True, help="search radius around the hint, degrees"
 )
 @click.option(
+    "--quad-tolerance",
+    type=float,
+    help="ASTAP quad tolerance (-t; ASTAP default 0.007). Loosen (e.g. 0.01) for stacks "
+    "that won't solve; much looser values can produce false solves",
+)
+@click.option(
     "--png",
     "png_out",
     is_flag=False,
@@ -146,6 +152,7 @@ def annotate(
     ra,
     dec,
     radius,
+    quad_tolerance,
     png_out,
     html_out,
     label_scale,
@@ -159,7 +166,12 @@ def annotate(
     from .annotate import AstapError, build_model, write_model
 
     out = output or os.fspath(image) + ".annotations.json"
-    solve_kwargs = {"astap": astap, "db_dir": astap_db, "radius": radius}
+    solve_kwargs = {
+        "astap": astap,
+        "db_dir": astap_db,
+        "radius": radius,
+        "tolerance": quad_tolerance,
+    }
     if ra is not None and dec is not None:
         solve_kwargs.update(ra_hours=ra, dec=dec)
     try:
