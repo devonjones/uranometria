@@ -124,6 +124,23 @@ def test_solve_parses_fake_astap(tmp_path):
     assert sol["solver"] == "ASTAP"
 
 
+def test_solve_passes_quad_tolerance(monkeypatch, tmp_path):
+    import uranometria.annotate.solver as solver
+
+    exe = _fake_astap(tmp_path, SOLVED_INI)
+    real_run, cmds = solver.subprocess.run, []
+
+    def spy(cmd, **kw):
+        cmds.append(cmd)
+        return real_run(cmd, **kw)
+
+    monkeypatch.setattr(solver.subprocess, "run", spy)
+    solver.solve(tmp_path / "img.fit", astap=exe)
+    solver.solve(tmp_path / "img.fit", astap=exe, tolerance=0.01)
+    assert "-t" not in cmds[0]  # unset keeps ASTAP's default
+    assert cmds[1][cmds[1].index("-t") + 1] == "0.01"
+
+
 def test_solve_failure_paths(tmp_path):
     from uranometria.annotate.solver import AstapError, solve
 
@@ -267,6 +284,27 @@ def test_cli_annotate_offline(monkeypatch, tmp_path):
     out = tmp_path / "stack.fit.annotations.json"  # default output name
     assert out.is_file()
     assert "1 DSOs, 0 stars" in result.output
+
+
+def test_cli_annotate_quad_tolerance(monkeypatch, tmp_path):
+    from click.testing import CliRunner
+
+    import uranometria.annotate as annotate_pkg
+    from uranometria.cli import main
+
+    img = tmp_path / "stack.fit"
+    img.write_bytes(b"fake")
+    seen = {}
+
+    def fake_build(image, **kw):
+        seen.update(kw["solve_kwargs"])
+        raise ValueError("stop here")
+
+    monkeypatch.setattr(annotate_pkg, "build_model", fake_build)
+    CliRunner().invoke(main, ["annotate", str(img), "--quad-tolerance", "0.01"])
+    assert seen["tolerance"] == 0.01
+    CliRunner().invoke(main, ["annotate", str(img)])
+    assert seen["tolerance"] is None
 
 
 def test_str_or_none_masks():
