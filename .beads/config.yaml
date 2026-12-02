@@ -7,11 +7,12 @@
 # If not set, bd init will auto-detect from directory name
 # Example: issue-prefix: "myproject" creates issues like "myproject-1", "myproject-2", etc.
 issue-prefix: "uranometria"
-
-# Use no-db mode: load from JSONL, no SQLite, write back after each command
-# When true, bd will use .beads/issues.jsonl as the source of truth
-# instead of SQLite database
-no-db: true  # JSONL-only mode, no SQLite database
+# issues.jsonl is the git-tracked source of truth. bd 1.3.4 has no no-db mode:
+# it keeps a local, gitignored Dolt DB. Its auto-export proved unreliable here
+# (wrote pre-write state), so before committing .beads/ run:
+#   bd export -o .beads/issues.jsonl
+# On a fresh clone: bd init --prefix uranometria --skip-agents --skip-hooks
+# (then undo the commit it makes), and import issues.jsonl.
 
 # Disable daemon for RPC communication (forces direct database access)
 # no-daemon: false

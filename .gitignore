@@ -16,3 +16,11 @@ wheels/
 .beads/.migration-hint-ts
 .coverage*
 htmlcov/
+# bd local Dolt state (issues.jsonl is the tracked copy)
+.beads/embeddeddolt/
+.beads/backup/
+.beads/*.lock
+.beads/.local_version
+.beads/.auto-import-issues.jsonl
+.beads.gate.lock
+.beads/export-state.json
