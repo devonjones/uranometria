@@ -48,13 +48,15 @@ def solve(
     dec=None,
     radius=30.0,
     fov=0.0,
+    tolerance=None,
     timeout=120,
 ):
     """Plate-solve `image` and return a dict of WCS keywords.
 
     ra_hours/dec are optional pointing hints (RA in hours, dec in degrees);
     radius is the search radius around the hint in degrees; fov is the image
-    height in degrees (0 = auto). Returns keys: crval1, crval2 (deg), crpix1,
+    height in degrees (0 = auto); tolerance is ASTAP's quad tolerance (-t,
+    None = ASTAP's default 0.007). Returns keys: crval1, crval2 (deg), crpix1,
     crpix2, cd1_1..cd2_2, scale_arcsec_px, fov_deg, rotation_deg, solver.
     """
     exe = _astap_binary(astap)
@@ -78,6 +80,8 @@ def solve(
             cmd += ["-d", db_dir]
         if db:
             cmd += ["-D", db]
+        if tolerance is not None:
+            cmd += ["-t", str(tolerance)]
         if ra_hours is not None and dec is not None:
             cmd += ["-ra", str(ra_hours), "-spd", str(90.0 + dec)]
         try:

@@ -3,6 +3,14 @@
 All dates 2026. Versions bump whenever behavior visible in the output
 changes, so they move fast.
 
+## 0.13.0 (December 2)
+
+- `annotate --quad-tolerance` (and `tolerance=` on `solve()`) passes ASTAP's
+  `-t` quad tolerance through. Some stacks only solve a little looser than
+  ASTAP's 0.007 default; M27's combined master needed 0.01. Leave it unset
+  unless a solve fails: much looser values (0.02 on a resampled JPEG) have
+  produced confident false solves.
+
 ## 0.12.0 (August 23)
 
 - Famous objects are no longer anonymous. `annotate` labeled Cygnus X-1 —
