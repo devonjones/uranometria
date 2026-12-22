@@ -7,12 +7,11 @@
 # If not set, bd init will auto-detect from directory name
 # Example: issue-prefix: "myproject" creates issues like "myproject-1", "myproject-2", etc.
 issue-prefix: "uranometria"
-# issues.jsonl is the git-tracked source of truth. bd 1.3.4 has no no-db mode:
-# it keeps a local, gitignored Dolt DB. Its auto-export proved unreliable here
-# (wrote pre-write state), so before committing .beads/ run:
+# Issues live in bd's local Dolt DB (gitignored), synced via sync.remote below
+# with bd pull / bd push. .beads/issues.jsonl is a passive export kept in git
+# for readers; refresh it before committing .beads/:
 #   bd export -o .beads/issues.jsonl
-# On a fresh clone: bd init --prefix uranometria --skip-agents --skip-hooks
-# (then undo the commit it makes), and import issues.jsonl.
+# On a fresh clone: git config beads.role maintainer, then bd bootstrap.
 
 sync:
     remote: "git+ssh://git@github.com/devonjones/uranometria.git"
