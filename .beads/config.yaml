@@ -14,6 +14,9 @@ issue-prefix: "uranometria"
 # On a fresh clone: bd init --prefix uranometria --skip-agents --skip-hooks
 # (then undo the commit it makes), and import issues.jsonl.
 
+sync:
+    remote: "git+ssh://git@github.com/devonjones/uranometria.git"
+
 # Disable daemon for RPC communication (forces direct database access)
 # no-daemon: false
 
